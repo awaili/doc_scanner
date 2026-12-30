@@ -1,42 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>DocScan Local — Perspective Scanner &amp; PDF Studio</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7V5a2 2 0 0 1 2-2h2"/>
           <path d="M16 3h2a2 2 0 0 1 2 2v2"/>
           <path d="M20 17v2a2 2 0 0 1-2 2h-2"/>
           <path d="M8 21H6a2 2 0 0 1-2-2v-2"/>
-          <rect x="7" y="7" width="10" height="10" rx="1"/>
+          <path d="M7.5 12h9"/>
+          <rect x="7" y="6.5" width="10" height="11" rx="1.2" opacity="0.5"/>
         </svg>
       </div>
-      <div>
-        <h1>DocScan Local</h1>
+      <div class="brand-text">
+        <h1>DocScan <span>Studio</span></h1>
         <div class="badge-row">
-          <span class="privacy-badge">100% browser-local &middot; zero uploads</span>
+          <span class="privacy-badge"><i class="dot dot-green"></i>Local only</span>
           <span id="ai-status-pill" class="ai-pill loading" title="Local ONNX neural corner detector (DocAligner LCNet100, 4.5 MB)">AI loading&hellip;</span>
         </div>
       </div>
     </div>
 
-    <div class="mode-tabs" role="tablist" aria-label="Scanner mode">
-      <button id="tab-doc" class="mode-tab active" type="button" role="tab" aria-selected="true">Document</button>
-      <button id="tab-idcard" class="mode-tab" type="button" role="tab" aria-selected="false">ID Card (2-Side)</button>
-    </div>
+    <nav class="mode-tabs" role="tablist" aria-label="Scanner mode">
+      <button id="tab-doc" class="mode-tab active" type="button" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        Document
+      </button>
+      <button id="tab-idcard" class="mode-tab" type="button" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11.5" r="2"/><path d="M5.5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h5M14 14h3.5"/></svg>
+        ID Card (2-Side)
+      </button>
+    </nav>
 
     <div class="top-actions">
       <input id="file-input" type="file" accept="image/*" multiple hidden>
-      <button id="btn-add" class="btn btn-secondary" type="button">+ Add Photos</button>
+      <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+      <button id="btn-theme" class="icon-btn" type="button" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button id="btn-add" class="btn btn-secondary" type="button" title="Add Photos" aria-label="Add Photos">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="add-label">Add Photos</span>
+      </button>
       <div class="export-group">
-        <button id="btn-dl-jpg" class="btn btn-primary" type="button" disabled>Download JPG</button>
+        <button id="btn-dl-jpg" class="btn btn-primary" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          JPG
+        </button>
         <button id="btn-dl-png" class="btn btn-secondary" type="button" disabled>PNG</button>
         <button id="btn-dl-pdf" class="btn btn-secondary" type="button" disabled>PDF</button>
       </div>
@@ -44,262 +63,343 @@
   </header>
 
   <main class="workspace">
-    <!-- Empty dropzone -->
+    <!-- Empty hero dropzone -->
     <section id="dropzone" class="dropzone" tabindex="0">
       <div class="dropzone-card">
         <div class="drop-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="10" y="6" width="28" height="36" rx="3"/>
-            <line x1="16" y1="16" x2="32" y2="16"/>
-            <line x1="16" y1="23" x2="32" y2="23"/>
-            <line x1="16" y1="30" x2="26" y2="30"/>
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="11" y="7" width="26" height="34" rx="3"/>
+            <line x1="17" y1="16" x2="31" y2="16"/>
+            <line x1="17" y1="23" x2="31" y2="23"/>
+            <line x1="17" y1="30" x2="25" y2="30"/>
             <path d="M4 13V7a3 3 0 0 1 3-3h6"/>
             <path d="M44 13V7a3 3 0 0 0-3-3h-6"/>
             <path d="M4 35v6a3 3 0 0 0 3 3h6"/>
             <path d="M44 35v6a3 3 0 0 1-3 3h-6"/>
           </svg>
         </div>
-        <h2>Drop certificates or documents here</h2>
-        <p>Straightens perspective, recovers cropped borders, removes shadows &amp; creases, and exports crisp A4 JPG / PNG / multi-page PDF.</p>
+        <h2>Scan documents straight to print-ready PDF</h2>
+        <p>On-device neural corner detection, perspective straightening, shadow &amp; glare equalization, and 2-side Chinese ID card combining. Nothing ever leaves your browser.</p>
         <div class="drop-actions">
-          <button id="btn-browse" class="btn btn-primary btn-lg" type="button">Choose Images</button>
+          <button id="btn-camera" class="btn btn-primary btn-lg mobile-only-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Take Photo
+          </button>
+          <button id="btn-browse" class="btn btn-primary btn-lg" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Choose Images
+          </button>
+          <button id="btn-hero-id" class="btn btn-secondary btn-lg" type="button">Combine ID Card</button>
         </div>
-        <p class="drop-hint">Supports drag &amp; drop, multiple files, or <strong>Cmd/Ctrl + V</strong> paste from clipboard.</p>
+        <div class="feature-pills">
+          <span class="fpill">DocAligner ONNX AI</span>
+          <span class="fpill">Shadow &amp; Glare Fix</span>
+          <span class="fpill">A4 1:1 ID Combiner</span>
+          <span class="fpill">Multi-page PDF</span>
+        </div>
+        <p class="drop-hint">Drop files anywhere, browse photos, or press <kbd>Cmd/Ctrl + V</kbd> to paste.</p>
       </div>
     </section>
 
-    <!-- Active editor -->
-    <section id="editor" class="editor hidden">
-      <div class="canvas-grid">
-        <div class="pane">
-          <div class="pane-head">
-            <span class="pane-title">Source &amp; Corners</span>
-            <div class="pane-tools">
-              <label class="inline-check"><input id="chk-edges" type="checkbox"> Edges</label>
-              <button id="btn-rotate" class="chip-btn" type="button" title="Rotate 90° clockwise">Rotate 90&deg;</button>
-              <button id="btn-redetect" class="chip-btn" type="button">Re-detect</button>
-            </div>
-          </div>
-          <div id="src-wrap" class="canvas-wrap">
-            <canvas id="src-canvas"></canvas>
-            <div id="drag-hint" class="canvas-hint">Drag corners to fine-tune</div>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane-head">
-            <span class="pane-title">Scan Preview</span>
-            <span id="scan-meta" class="pane-meta">&mdash;</span>
-          </div>
-          <div id="out-wrap" class="canvas-wrap out-wrap">
-            <canvas id="out-canvas"></canvas>
-            <div id="busy-badge" class="busy-badge hidden">Processing&hellip;</div>
-          </div>
-        </div>
+    <!-- Document editor (studio split + right inspector; tabbed on mobile) -->
+    <section id="editor" class="editor hidden" data-mobile-tab="preview">
+      <!-- Mobile-only step tabs (hidden on desktop) -->
+      <div id="mobile-doc-tabs" class="mobile-step-tabs" role="tablist" aria-label="Editor step">
+        <button data-mtab="crop" class="mtab-btn" type="button" role="tab">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+          Crop
+        </button>
+        <button data-mtab="preview" class="mtab-btn active" type="button" role="tab">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          Preview
+        </button>
+        <button data-mtab="adjust" class="mtab-btn" type="button" role="tab">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          Adjust
+        </button>
       </div>
 
-      <!-- Controls -->
-      <aside class="controls-bar">
-        <div class="ctrl-group">
-          <label class="ctrl-label">Detector</label>
-          <div class="seg" id="seg-detector">
-            <button data-val="ai" class="seg-btn active" type="button" title="Hybrid DocAligner ONNX AI + sub-pixel refiner">AI</button>
-            <button data-val="classic" class="seg-btn" type="button" title="Fast classical Otsu + RANSAC CV">Classic</button>
+      <div class="studio-shell">
+        <div class="studio-main">
+          <div class="canvas-grid">
+            <div class="pane pane-crop">
+              <div class="pane-head">
+                <span class="pane-title">Source &amp; Corners</span>
+                <div class="pane-tools">
+                  <label class="inline-check"><input id="chk-edges" type="checkbox"> Edges</label>
+                  <button id="btn-rotate" class="chip-btn" type="button" title="Rotate 90° clockwise">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                    Rotate
+                  </button>
+                  <button id="btn-redetect" class="chip-btn" type="button">Re-detect</button>
+                </div>
+              </div>
+              <div id="src-wrap" class="canvas-wrap">
+                <canvas id="src-canvas"></canvas>
+                <div id="drag-hint" class="canvas-hint">Drag corners to adjust</div>
+              </div>
+            </div>
+
+            <div class="pane pane-preview">
+              <div class="pane-head">
+                <div class="pane-head-left">
+                  <span class="pane-title">Scan Preview</span>
+                  <span id="scan-meta" class="pane-meta">&mdash;</span>
+                </div>
+                <button id="btn-compare" class="chip-btn compare-btn" type="button" title="Press and hold to compare against raw unenhanced scan">Hold to Compare</button>
+              </div>
+              <div id="out-wrap" class="canvas-wrap out-wrap">
+                <canvas id="out-canvas"></canvas>
+                <div id="compare-tag" class="compare-tag hidden">Original (Raw)</div>
+                <div id="busy-badge" class="busy-badge hidden">Processing&hellip;</div>
+              </div>
+              <!-- Mobile quick filter bar directly beneath preview -->
+              <div id="mobile-quick-bar" class="mobile-quick-bar">
+                <button data-qpreset="auto" class="qbtn active" type="button">Auto</button>
+                <button data-qpreset="color" class="qbtn" type="button">Color</button>
+                <button data-qpreset="gray" class="qbtn" type="button">Gray</button>
+                <button data-qpreset="bw" class="qbtn" type="button">B&amp;W</button>
+                <button data-qpreset="raw" class="qbtn" type="button">Raw</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-page thumbnail queue -->
+          <div id="queue-bar" class="queue-bar hidden">
+            <div id="queue-list" class="queue-list"></div>
+            <button id="btn-export-all-pdf" class="btn btn-primary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              Export All PDF
+            </button>
           </div>
         </div>
 
-        <div class="ctrl-group">
-          <label class="ctrl-label">Boundary</label>
-          <div class="seg" id="seg-mode">
-            <button data-val="frame" class="seg-btn active" type="button">Frame</button>
-            <button data-val="paper" class="seg-btn" type="button">Paper</button>
+        <!-- Right Inspector Sidebar -->
+        <aside class="inspector" aria-label="Scan adjustments">
+          <div class="insp-section">
+            <div class="insp-head"><span>Detection</span></div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Engine</label>
+              <div class="seg" id="seg-detector">
+                <button data-val="ai" class="seg-btn active" type="button" title="Hybrid DocAligner ONNX AI + sub-pixel refiner">AI</button>
+                <button data-val="classic" class="seg-btn" type="button" title="Fast classical Otsu + RANSAC CV">Classic</button>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Boundary</label>
+              <div class="seg" id="seg-mode">
+                <button data-val="frame" class="seg-btn active" type="button">Frame</button>
+                <button data-val="paper" class="seg-btn" type="button">Paper</button>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="ctrl-group">
-          <label class="ctrl-label">Enhance</label>
-          <div class="seg" id="seg-preset">
-            <button data-val="auto" class="seg-btn active" type="button" title="Auto exposure, white-balance, shadow removal &amp; noise-gated clarity">Auto</button>
-            <button data-val="color" class="seg-btn" type="button">Color</button>
-            <button data-val="raw" class="seg-btn" type="button">Raw</button>
-            <button data-val="gray" class="seg-btn" type="button">Gray</button>
-            <button data-val="bw" class="seg-btn" type="button">B&amp;W</button>
+          <div class="insp-section">
+            <div class="insp-head">
+              <span>Lighting &amp; Tone</span>
+              <button id="btn-reset-tone" class="link-btn" type="button">Reset</button>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Preset</label>
+              <div class="seg seg-grid-3" id="seg-preset">
+                <button data-val="auto" class="seg-btn active" type="button" title="Adaptive shadow &amp; glare equalizer + local white balance">Auto</button>
+                <button data-val="color" class="seg-btn" type="button">Color</button>
+                <button data-val="raw" class="seg-btn" type="button">Raw</button>
+                <button data-val="gray" class="seg-btn" type="button">Gray</button>
+                <button data-val="bw" class="seg-btn" type="button">B&amp;W</button>
+              </div>
+            </div>
+            <div class="ctrl-sliders">
+              <label class="slider-item">
+                <span>White Clean <b id="val-white">60</b></span>
+                <input id="sl-white" type="range" min="0" max="100" value="60">
+              </label>
+              <label class="slider-item">
+                <span>Contrast <b id="val-contrast">1.14</b></span>
+                <input id="sl-contrast" type="range" min="0.80" max="1.60" step="0.02" value="1.14">
+              </label>
+              <label class="slider-item">
+                <span>Sharpness <b id="val-sharp">0.42</b></span>
+                <input id="sl-sharp" type="range" min="0" max="1.00" step="0.02" value="0.42">
+              </label>
+              <label class="slider-item">
+                <span>Margin <b id="val-margin">4.2%</b></span>
+                <input id="sl-margin" type="range" min="0" max="10" step="0.2" value="4.2">
+              </label>
+            </div>
           </div>
-        </div>
 
-        <div class="ctrl-group">
-          <label class="ctrl-label">Page</label>
-          <div class="seg" id="seg-aspect">
-            <button data-val="a4" class="seg-btn active" type="button">A4</button>
-            <button data-val="letter" class="seg-btn" type="button">Letter</button>
-            <button data-val="auto" class="seg-btn" type="button">Auto</button>
+          <div class="insp-section">
+            <div class="insp-head"><span>Output</span></div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Page Size</label>
+              <div class="seg" id="seg-aspect">
+                <button data-val="a4" class="seg-btn active" type="button">A4</button>
+                <button data-val="letter" class="seg-btn" type="button">Letter</button>
+                <button data-val="auto" class="seg-btn" type="button">Auto</button>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Resolution (DPI)</label>
+              <div class="seg" id="seg-dpi">
+                <button data-val="150" class="seg-btn active" type="button">150 DPI</button>
+                <button data-val="300" class="seg-btn" type="button">300 DPI</button>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div class="ctrl-group">
-          <label class="ctrl-label">Export DPI</label>
-          <div class="seg" id="seg-dpi">
-            <button data-val="150" class="seg-btn active" type="button">150</button>
-            <button data-val="300" class="seg-btn" type="button">300</button>
-          </div>
-        </div>
-
-        <div class="ctrl-sliders">
-          <label class="slider-item">
-            <span>White Clean <b id="val-white">68</b></span>
-            <input id="sl-white" type="range" min="0" max="100" value="68">
-          </label>
-          <label class="slider-item">
-            <span>Contrast <b id="val-contrast">1.18</b></span>
-            <input id="sl-contrast" type="range" min="0.80" max="1.60" step="0.02" value="1.18">
-          </label>
-          <label class="slider-item">
-            <span>Sharpness <b id="val-sharp">0.38</b></span>
-            <input id="sl-sharp" type="range" min="0" max="1.00" step="0.02" value="0.38">
-          </label>
-          <label class="slider-item">
-            <span>Margin <b id="val-margin">4.2%</b></span>
-            <input id="sl-margin" type="range" min="0" max="10" step="0.2" value="4.2">
-          </label>
-        </div>
-      </aside>
-
-      <!-- Multi-page thumbnail queue -->
-      <div id="queue-bar" class="queue-bar hidden">
-        <div id="queue-list" class="queue-list"></div>
-        <button id="btn-export-all-pdf" class="btn btn-primary btn-sm" type="button">Export All PDF</button>
+        </aside>
       </div>
     </section>
 
     <!-- 2-Side Chinese ID Card Combiner -->
     <section id="idcard-studio" class="idcard-studio hidden">
-      <div class="id-grid">
-        <!-- Left column: 2 upload slots + interactive corner adjuster -->
-        <div class="id-left">
-          <div class="id-slots">
-            <div id="slot-front" class="id-slot active" data-side="front">
-              <div class="id-slot-head">
-                <span class="id-slot-title">Front &middot; 人像面</span>
-                <div class="id-slot-btns">
-                  <button id="btn-id-rot-front" class="chip-btn" type="button" title="Rotate 90°">&circlearrowright;</button>
-                  <button id="btn-id-clear-front" class="chip-btn" type="button" title="Clear">&times;</button>
+      <div class="studio-shell">
+        <div class="id-grid">
+          <!-- Left column: 2 upload slots + interactive corner adjuster -->
+          <div class="id-left">
+            <div class="id-slots">
+              <div id="slot-front" class="id-slot active" data-side="front">
+                <div class="id-slot-head">
+                  <span class="id-slot-title">Front &middot; 人像面</span>
+                  <div class="id-slot-btns">
+                    <button id="btn-id-rot-front" class="icon-chip" type="button" title="Rotate 90°" aria-label="Rotate front">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </button>
+                    <button id="btn-id-clear-front" class="icon-chip danger" type="button" title="Remove" aria-label="Clear front">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
                 </div>
+                <div id="slot-front-body" class="id-slot-body">
+                  <span class="id-slot-placeholder">Click or drop Front photo<br><small>人像面 (85.6 × 54 mm)</small></span>
+                </div>
+                <input id="id-input-front" type="file" accept="image/*" hidden>
               </div>
-              <div id="slot-front-body" class="id-slot-body">
-                <span class="id-slot-placeholder">Click or drop Front photo<br><small>人像面 (85.6 × 54 mm)</small></span>
+
+              <div id="slot-back" class="id-slot" data-side="back">
+                <div class="id-slot-head">
+                  <span class="id-slot-title">Back &middot; 国徽面</span>
+                  <div class="id-slot-btns">
+                    <button id="btn-id-rot-back" class="icon-chip" type="button" title="Rotate 90°" aria-label="Rotate back">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </button>
+                    <button id="btn-id-clear-back" class="icon-chip danger" type="button" title="Remove" aria-label="Clear back">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div id="slot-back-body" class="id-slot-body">
+                  <span class="id-slot-placeholder">Click or drop Back photo<br><small>国徽面 (85.6 × 54 mm)</small></span>
+                </div>
+                <input id="id-input-back" type="file" accept="image/*" hidden>
               </div>
-              <input id="id-input-front" type="file" accept="image/*" hidden>
             </div>
 
-            <div id="slot-back" class="id-slot" data-side="back">
-              <div class="id-slot-head">
-                <span class="id-slot-title">Back &middot; 国徽面</span>
-                <div class="id-slot-btns">
-                  <button id="btn-id-rot-back" class="chip-btn" type="button" title="Rotate 90°">&circlearrowright;</button>
-                  <button id="btn-id-clear-back" class="chip-btn" type="button" title="Clear">&times;</button>
-                </div>
+            <div class="id-slot-actions">
+              <button id="btn-id-swap" class="chip-btn" type="button">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+                Swap Sides
+              </button>
+              <button id="btn-id-redetect" class="chip-btn" type="button">Re-detect Active</button>
+              <button id="btn-id-from-queue" class="chip-btn hidden" type="button">Use Doc Pages 1 &amp; 2</button>
+            </div>
+
+            <div class="pane id-corner-pane">
+              <div class="pane-head">
+                <span id="id-editor-title" class="pane-title">Adjust Corners &mdash; Front (人像面)</span>
+                <span class="pane-meta">Drag handles</span>
               </div>
-              <div id="slot-back-body" class="id-slot-body">
-                <span class="id-slot-placeholder">Click or drop Back photo<br><small>国徽面 (85.6 × 54 mm)</small></span>
+              <div id="id-src-wrap" class="canvas-wrap id-canvas-wrap">
+                <canvas id="id-src-canvas"></canvas>
+                <div id="id-src-empty" class="id-src-empty">Upload a Front or Back photo to adjust corners</div>
               </div>
-              <input id="id-input-back" type="file" accept="image/*" hidden>
             </div>
           </div>
 
-          <div class="id-slot-actions">
-            <button id="btn-id-swap" class="chip-btn" type="button">&#8646; Swap Front / Back</button>
-            <button id="btn-id-redetect" class="chip-btn" type="button">Re-detect Active Side</button>
-            <button id="btn-id-from-queue" class="chip-btn hidden" type="button">Use Doc Pages 1 &amp; 2</button>
-          </div>
-
-          <div class="pane id-corner-pane">
+          <!-- Right column: combined A4/compact sheet preview -->
+          <div class="pane">
             <div class="pane-head">
-              <span id="id-editor-title" class="pane-title">Adjust Corners &mdash; Front (人像面)</span>
-              <span class="pane-meta">Drag handles to fine-tune</span>
+              <span class="pane-title">Combined Sheet (2-in-1)</span>
+              <span id="id-meta" class="pane-meta">&mdash;</span>
             </div>
-            <div id="id-src-wrap" class="canvas-wrap id-canvas-wrap">
-              <canvas id="id-src-canvas"></canvas>
-              <div id="id-src-empty" class="id-src-empty">Upload a photo to adjust its 4 corners</div>
+            <div class="canvas-wrap out-wrap id-out-wrap">
+              <canvas id="id-out-canvas"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Right column: combined A4/compact sheet preview -->
-        <div class="pane">
-          <div class="pane-head">
-            <span class="pane-title">Combined Preview (2-in-1)</span>
-            <span id="id-meta" class="pane-meta">&mdash;</span>
+        <!-- ID Card Right Inspector Sidebar -->
+        <aside class="inspector" aria-label="ID card settings">
+          <div class="insp-section">
+            <div class="insp-head"><span>Sheet Layout</span></div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Arrangement</label>
+              <div class="seg seg-col" id="seg-id-layout">
+                <button data-val="a4" class="seg-btn active" type="button">A4 1:1 Scale (85.6×54 mm)</button>
+                <button data-val="compact" class="seg-btn" type="button">Compact Stack</button>
+                <button data-val="side" class="seg-btn" type="button">Side-by-Side</button>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Card Finish</label>
+              <div class="id-checks">
+                <label class="inline-check"><input id="chk-id-rounded" type="checkbox" checked> Rounded (3.18 mm)</label>
+                <label class="inline-check"><input id="chk-id-border" type="checkbox" checked> Hairline Border</label>
+              </div>
+            </div>
           </div>
-          <div class="canvas-wrap out-wrap id-out-wrap">
-            <canvas id="id-out-canvas"></canvas>
-          </div>
-        </div>
-      </div>
 
-      <!-- ID Card controls -->
-      <aside class="controls-bar">
-        <div class="ctrl-group">
-          <label class="ctrl-label">Layout</label>
-          <div class="seg" id="seg-id-layout">
-            <button data-val="a4" class="seg-btn active" type="button">A4 1:1</button>
-            <button data-val="compact" class="seg-btn" type="button">Compact</button>
-            <button data-val="side" class="seg-btn" type="button">Side-by-Side</button>
+          <div class="insp-section">
+            <div class="insp-head"><span>Lighting &amp; Tone</span></div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Preset</label>
+              <div class="seg seg-grid-3" id="seg-id-preset">
+                <button data-val="auto" class="seg-btn active" type="button">Auto</button>
+                <button data-val="color" class="seg-btn" type="button">Color</button>
+                <button data-val="raw" class="seg-btn" type="button">Raw</button>
+                <button data-val="gray" class="seg-btn" type="button">Gray</button>
+                <button data-val="bw" class="seg-btn" type="button">B&amp;W</button>
+              </div>
+            </div>
+            <div class="ctrl-sliders">
+              <label class="slider-item">
+                <span>White Clean <b id="val-id-white">46</b></span>
+                <input id="sl-id-white" type="range" min="0" max="100" value="46">
+              </label>
+              <label class="slider-item">
+                <span>Sharpness <b id="val-id-sharp">0.34</b></span>
+                <input id="sl-id-sharp" type="range" min="0" max="1.00" step="0.02" value="0.34">
+              </label>
+            </div>
           </div>
-        </div>
 
-        <div class="ctrl-group">
-          <label class="ctrl-label">Enhance</label>
-          <div class="seg" id="seg-id-preset">
-            <button data-val="auto" class="seg-btn active" type="button" title="Auto exposure, white-balance &amp; clarity">Auto</button>
-            <button data-val="color" class="seg-btn" type="button">Color</button>
-            <button data-val="raw" class="seg-btn" type="button">Raw</button>
-            <button data-val="gray" class="seg-btn" type="button">Gray</button>
-            <button data-val="bw" class="seg-btn" type="button">B&amp;W</button>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <label class="ctrl-label">Export DPI</label>
-          <div class="seg" id="seg-id-dpi">
-            <button data-val="150" class="seg-btn active" type="button">150</button>
-            <button data-val="300" class="seg-btn" type="button">300</button>
-          </div>
-        </div>
-
-        <div class="ctrl-group">
-          <label class="ctrl-label">Card Finish</label>
-          <div class="id-checks">
-            <label class="inline-check"><input id="chk-id-rounded" type="checkbox" checked> Rounded</label>
-            <label class="inline-check"><input id="chk-id-border" type="checkbox" checked> Border</label>
-          </div>
-        </div>
-
-        <div class="ctrl-group id-wm-group">
-          <label class="ctrl-label">Security Watermark (Optional)</label>
-          <div class="id-wm-row">
-            <input id="chk-id-wm" type="checkbox">
+          <div class="insp-section">
+            <div class="insp-head"><span>Security Watermark</span></div>
+            <label class="inline-check wm-toggle"><input id="chk-id-wm" type="checkbox"> Overlay diagonal watermark</label>
             <input id="inp-id-wm" class="text-input" type="text" value="仅供办理业务使用，他用无效" placeholder="e.g. 仅限入职办理，他用无效">
           </div>
-        </div>
 
-        <div class="ctrl-sliders id-sliders">
-          <label class="slider-item">
-            <span>White Clean <b id="val-id-white">46</b></span>
-            <input id="sl-id-white" type="range" min="0" max="100" value="46">
-          </label>
-          <label class="slider-item">
-            <span>Sharpness <b id="val-id-sharp">0.34</b></span>
-            <input id="sl-id-sharp" type="range" min="0" max="1.00" step="0.02" value="0.34">
-          </label>
-        </div>
-      </aside>
+          <div class="insp-section">
+            <div class="insp-head"><span>Export</span></div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Resolution (DPI)</label>
+              <div class="seg" id="seg-id-dpi">
+                <button data-val="150" class="seg-btn active" type="button">150 DPI</button>
+                <button data-val="300" class="seg-btn" type="button">300 DPI</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script src="vendor/ai/ort.min.js"></script>
-  <script src="scanner.js"></script>
-  <script src="ai-detector.js"></script>
-  <script src="pdf.js"></script>
-  <script src="app.js"></script>
+  <script src="scanner.js?v=3"></script>
+  <script src="ai-detector.js?v=3"></script>
+  <script src="pdf.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

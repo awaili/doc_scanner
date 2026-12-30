@@ -4,7 +4,9 @@
 
   const PREVIEW_W = 860;
   const SRC_PAD = 36; // padding around source image so out-of-frame corners stay draggable
-  const HANDLE_R = 11;
+  const isTouchUI = () => (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth <= 820;
+  const handleRadius = () => isTouchUI() ? 17 : 11;
+  const hitRadius = () => isTouchUI() ? 58 : 34;
 
   const state = {
     appMode: 'doc',  // 'doc' | 'idcard'
@@ -80,6 +82,7 @@
   function syncControls() {
     document.querySelectorAll('#seg-detector .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.settings.detector));
     document.querySelectorAll('#seg-preset .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.settings.preset));
+    document.querySelectorAll('#mobile-quick-bar .qbtn').forEach(b => b.classList.toggle('active', b.dataset.qpreset === state.settings.preset));
     document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.settings.aspect));
     document.querySelectorAll('#seg-dpi .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === state.settings.dpi));
     $('sl-white').value = state.settings.whiteClean;
@@ -342,32 +345,37 @@
     srcCtx.closePath();
     srcCtx.stroke();
 
-    // Corner handles
+    // Corner handles (larger on mobile touchscreens for accurate fingertip dragging)
+    const hr = handleRadius();
     const labels = ['TL', 'TR', 'BR', 'BL'];
     cPts.forEach((pt, idx) => {
       const active = idx === state.draggingCorner;
       srcCtx.beginPath();
-      srcCtx.arc(pt.x, pt.y, active ? HANDLE_R + 3 : HANDLE_R, 0, Math.PI * 2);
+      srcCtx.arc(pt.x, pt.y, active ? hr + 4 : hr, 0, Math.PI * 2);
       srcCtx.fillStyle = active ? '#facc15' : '#ffffff';
       srcCtx.fill();
-      srcCtx.lineWidth = 3;
+      srcCtx.lineWidth = isTouchUI() ? 3.5 : 3;
       srcCtx.strokeStyle = p.mode === 'frame' ? '#db2777' : '#0284c7';
       srcCtx.stroke();
 
       srcCtx.fillStyle = '#0f172a';
-      srcCtx.font = 'bold 8.5px -apple-system, sans-serif';
+      srcCtx.font = `bold ${isTouchUI() ? 11 : 8.5}px -apple-system, sans-serif`;
       srcCtx.textAlign = 'center';
       srcCtx.textBaseline = 'middle';
       srcCtx.fillText(labels[idx], pt.x, pt.y + 0.5);
     });
 
-    // Precision magnifier loupe while dragging a corner
+    // Precision magnifier loupe while dragging (placed well above fingertip on touch devices)
     if (state.draggingCorner >= 0) {
       const pt = p.corners[state.draggingCorner];
       const cp = toC(pt);
-      const r = 56;
-      const lx = cp.x < srcCanvas.width * 0.5 ? srcCanvas.width - r - 18 : r + 18;
-      const ly = cp.y < srcCanvas.height * 0.5 ? srcCanvas.height - r - 18 : r + 18;
+      const r = isTouchUI() ? 66 : 56;
+      const lx = isTouchUI()
+        ? Math.max(r + 12, Math.min(srcCanvas.width - r - 12, cp.x))
+        : (cp.x < srcCanvas.width * 0.5 ? srcCanvas.width - r - 18 : r + 18);
+      const ly = isTouchUI()
+        ? (cp.y > r * 2 + 24 ? cp.y - r - 42 : Math.min(srcCanvas.height - r - 12, cp.y + r + 48))
+        : (cp.y < srcCanvas.height * 0.5 ? srcCanvas.height - r - 18 : r + 18);
       const zoom = 2.4;
 
       srcCtx.save();
@@ -415,7 +423,7 @@
     if (!p) return;
     const { cx, cy } = pointerToImageCoords(e);
     const pad = state.viewOffX, s = state.viewScale;
-    let best = -1, bestD = 32;
+    let best = -1, bestD = hitRadius();
     p.corners.forEach((pt, idx) => {
       const d = Math.hypot(cx - (pad + pt.x * s), cy - (pad + pt.y * s));
       if (d < bestD) { bestD = d; best = idx; }
@@ -534,6 +542,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Saved ' + filename);
   }
 
   function exportSingleImage(mime, ext) {
@@ -572,6 +581,36 @@
   }
 
   // ---------- Event wiring ----------
+
+  // File & camera pickers
+  const cameraInput = $('camera-input');
+  const btnCamera = $('btn-camera');
+  if (btnCamera && cameraInput) {
+    btnCamera.addEventListener('click', () => cameraInput.click());
+    cameraInput.addEventListener('change', e => {
+      addFiles(e.target.files);
+      cameraInput.value = '';
+    });
+  }
+
+  // Mobile step tabs (Crop | Preview | Adjust)
+  document.querySelectorAll('#mobile-doc-tabs .mtab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.mtab;
+      editor.setAttribute('data-mobile-tab', tab);
+      document.querySelectorAll('#mobile-doc-tabs .mtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (tab === 'crop') drawSource();
+      if (tab === 'preview') scheduleScanRender(false);
+    });
+  });
+
+  // Mobile quick filter bar directly beneath Preview
+  document.querySelectorAll('#mobile-quick-bar .qbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.settings.preset = btn.dataset.qpreset;
+      saveSettings(); syncControls(); scheduleScanRender(false);
+    });
+  });
 
   $('btn-browse').addEventListener('click', () => fileInput.click());
   $('btn-add').addEventListener('click', () => fileInput.click());
@@ -916,18 +955,19 @@
     idSrcCtx.closePath();
     idSrcCtx.stroke();
 
+    const idHr = handleRadius();
     const labels = ['TL', 'TR', 'BR', 'BL'];
     cPts.forEach((pt, idx) => {
       const active = idx === state.idCard.draggingCorner;
       idSrcCtx.beginPath();
-      idSrcCtx.arc(pt.x, pt.y, active ? 13 : 10, 0, Math.PI * 2);
+      idSrcCtx.arc(pt.x, pt.y, active ? idHr + 4 : idHr, 0, Math.PI * 2);
       idSrcCtx.fillStyle = active ? '#facc15' : '#ffffff';
       idSrcCtx.fill();
-      idSrcCtx.lineWidth = 2.8;
+      idSrcCtx.lineWidth = isTouchUI() ? 3.5 : 2.8;
       idSrcCtx.strokeStyle = '#0284c7';
       idSrcCtx.stroke();
       idSrcCtx.fillStyle = '#0f172a';
-      idSrcCtx.font = 'bold 8px -apple-system, sans-serif';
+      idSrcCtx.font = `bold ${isTouchUI() ? 11 : 8}px -apple-system, sans-serif`;
       idSrcCtx.textAlign = 'center';
       idSrcCtx.textBaseline = 'middle';
       idSrcCtx.fillText(labels[idx], pt.x, pt.y + 0.5);
@@ -936,9 +976,13 @@
     if (state.idCard.draggingCorner >= 0) {
       const pt = obj.corners[state.idCard.draggingCorner];
       const cp = toC(pt);
-      const r = 46, zoom = 2.4;
-      const lx = cp.x < idSrcCanvas.width * 0.5 ? idSrcCanvas.width - r - 14 : r + 14;
-      const ly = cp.y < idSrcCanvas.height * 0.5 ? idSrcCanvas.height - r - 14 : r + 14;
+      const r = isTouchUI() ? 58 : 46, zoom = 2.4;
+      const lx = isTouchUI()
+        ? Math.max(r + 12, Math.min(idSrcCanvas.width - r - 12, cp.x))
+        : (cp.x < idSrcCanvas.width * 0.5 ? idSrcCanvas.width - r - 14 : r + 14);
+      const ly = isTouchUI()
+        ? (cp.y > r * 2 + 24 ? cp.y - r - 38 : Math.min(idSrcCanvas.height - r - 12, cp.y + r + 42))
+        : (cp.y < idSrcCanvas.height * 0.5 ? idSrcCanvas.height - r - 14 : r + 14);
       idSrcCtx.save();
       idSrcCtx.beginPath(); idSrcCtx.arc(lx, ly, r, 0, Math.PI * 2);
       idSrcCtx.fillStyle = '#e2e8f0'; idSrcCtx.fill(); idSrcCtx.clip();
@@ -971,7 +1015,7 @@
     if (!obj) return;
     const { cx, cy } = idPointerToImageCoords(e);
     const pad = state.idCard.viewOffX, s = state.idCard.viewScale;
-    let best = -1, bestD = 30;
+    let best = -1, bestD = hitRadius();
     obj.corners.forEach((pt, idx) => {
       const d = Math.hypot(cx - (pad + pt.x * s), cy - (pad + pt.y * s));
       if (d < bestD) { bestD = d; best = idx; }
@@ -1110,6 +1154,7 @@
     renderIDSlots();
     drawIDSource();
     scheduleIDRender();
+    showToast('Swapped Front & Back');
   });
 
   $('btn-id-redetect').addEventListener('click', async () => {
@@ -1179,6 +1224,83 @@
     $('val-id-sharp').textContent = state.idCard.sharpness.toFixed(2);
     scheduleIDRender();
   });
+
+  // Theme initialization (light / dark studio theme)
+  const themeBtn = $('btn-theme');
+  const applyTheme = t => {
+    document.documentElement.setAttribute('data-theme', t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#131926' : '#ffffff');
+    try { localStorage.setItem('docscan_theme', t); } catch (_) {}
+  };
+  try {
+    const savedTheme = localStorage.getItem('docscan_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+  } catch (_) {}
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  // Subtle toast notification helper
+  const toastEl = $('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  // Hero shortcut to 2-side ID Card mode
+  const btnHeroId = $('btn-hero-id');
+  if (btnHeroId) btnHeroId.addEventListener('click', () => setAppMode('idcard'));
+
+  // Reset tone sliders to balanced Auto defaults
+  const btnResetTone = $('btn-reset-tone');
+  if (btnResetTone) {
+    btnResetTone.addEventListener('click', () => {
+      state.settings.preset = 'auto';
+      state.settings.whiteClean = 60;
+      state.settings.contrast = 1.14;
+      state.settings.sharpness = 0.42;
+      state.settings.marginPct = 4.2;
+      saveSettings(); syncControls(); scheduleScanRender(true);
+      showToast('Tone reset to Auto defaults');
+    });
+  }
+
+  // Press-and-hold "Compare Raw" peek on Scan Preview
+  const btnCompare = $('btn-compare');
+  const compareTag = $('compare-tag');
+  if (btnCompare && compareTag) {
+    const showRawPeek = () => {
+      const p = activePage();
+      if (!p || !p._cached || !p._cached.img) return;
+      outCanvas.width = p._cached.w;
+      outCanvas.height = p._cached.h;
+      outCtx.putImageData(p._cached.img, 0, 0);
+      btnCompare.classList.add('active');
+      compareTag.classList.remove('hidden');
+    };
+    const restoreEnhanced = () => {
+      if (!btnCompare.classList.contains('active')) return;
+      btnCompare.classList.remove('active');
+      compareTag.classList.add('hidden');
+      scheduleScanRender(false);
+    };
+    btnCompare.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { btnCompare.setPointerCapture(e.pointerId); } catch (_) {}
+      showRawPeek();
+    });
+    btnCompare.addEventListener('pointerup', restoreEnhanced);
+    btnCompare.addEventListener('pointercancel', restoreEnhanced);
+    btnCompare.addEventListener('pointerleave', restoreEnhanced);
+  }
 
   // Initial sync & warm up local ONNX AI detector in background
   syncControls();
